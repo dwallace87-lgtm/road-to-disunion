@@ -1,0 +1,100 @@
+#congress-reminder, #congress-reference {
+  font-family: 'Libre Franklin', system-ui, sans-serif;
+  color: #1b1a17;
+}
+#congress-reminder {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2147483000;
+  padding: 7px 11px;
+  border: 1px solid #cdbf9f;
+  border-radius: 999px;
+  background: #fbf8f0;
+  color: #22375b;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+#congress-reference {
+  box-sizing: border-box;
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid #cdbf9f;
+  border-top: 6px solid #22375b;
+  border-radius: 12px;
+  background: #fbf8f0;
+  box-shadow: 0 24px 80px #1b1a1755;
+  overflow: auto;
+}
+#congress-reference::backdrop { background: #141311dc; }
+#congress-reference header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+#congress-reference h2 {
+  margin: 0;
+  font: 900 clamp(24px, 5vw, 40px)/1.1 'Playfair Display', Georgia, serif;
+}
+#congress-reference button {
+  background: #22375b;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+#congress-reminder:focus-visible, #congress-reference button:focus-visible {
+  outline: 3px solid #9b2d24;
+  outline-offset: 3px;
+}
+.congress-capitol {
+  position: relative;
+  width: min(230px, 55%);
+  aspect-ratio: 204 / 142;
+  margin: 4px auto 14px;
+  overflow: hidden;
+}
+.congress-capitol img {
+  position: absolute;
+  width: 196.08%;
+  max-width: none;
+  left: -45.1%;
+  top: -2.1%;
+  clip-path: polygon(23% 41%, 45% 27%, 44% 13%, 49% 2%, 53% 15%, 53% 27%, 67% 20%, 75% 30%, 70% 37%, 72% 52%, 58% 60%, 47% 68%, 37% 68%, 34% 61%, 26% 59%, 26% 49%);
+  filter: saturate(.65);
+}
+.congress-chambers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 16px);
+}
+.congress-chambers section {
+  padding: clamp(10px, 2.5vw, 18px);
+  border: 1px solid #cdbf9f;
+  border-top: 4px solid #22375b;
+  border-radius: 8px;
+  background: #f3ecdc;
+}
+.congress-chambers section + section { border-top-color: #9b2d24; }
+.congress-chambers h3 {
+  margin: 0 0 7px;
+  font-size: clamp(13px, 2.6vw, 17px);
+  font-family: inherit;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.congress-chambers p { margin: 0; font-weight: 800; font-size: .9rem; }
+.congress-chambers ul {
+  padding-left: 1.1em;
+  margin: 10px 0 0;
+  font-size: clamp(13px, 2.5vw, 16px);
+  line-height: 1.35;
+}
+.congress-chambers li + li { margin-top: 6px; }
+#congress-reference-note { font-size: .85rem; margin: 12px 0 0; }
