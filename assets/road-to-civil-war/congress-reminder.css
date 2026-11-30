@@ -98,3 +98,34 @@
 }
 .congress-chambers li + li { margin-top: 6px; }
 #congress-reference-note { font-size: .85rem; margin: 12px 0 0; }
+
+.congress-slide-trigger {
+  display: grid;
+  justify-items: center;
+  align-self: center;
+  gap: 3px;
+  margin: 18px 0;
+  padding: 0 24px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #22375b;
+  cursor: pointer;
+  font: 800 24px/1.25 'Libre Franklin', sans-serif;
+}
+.congress-slide-trigger .congress-capitol {
+  width: 258px;
+  margin: 0;
+}
+.congress-slide-trigger-label {
+  border-bottom: 2px solid #cdbf9f;
+  padding-bottom: 3px;
+}
+.congress-slide-trigger:hover, .congress-slide-trigger:focus-visible {
+  background: #fbf8f0;
+  border-color: #cdbf9f;
+}
+.congress-slide-trigger:focus-visible {
+  outline: 3px solid #22375b;
+  outline-offset: 3px;
+}
