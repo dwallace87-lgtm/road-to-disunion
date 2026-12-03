@@ -33,3 +33,8 @@
 4. Get school approval for student data.
 
 Until then, it stays in demo mode.
+
+## Day 5 slide deck (students)
+- `day-5/index.html`: "Who Gets to Decide?", the Day 5 slide deck (Compromise of 1850 and Kansas-Nebraska Act). One file; works offline. Share `…/day-5/` once GitHub Pages is on.
+- Keys: Right arrow / Space = next, Left arrow = back, R = replay slide, F = fullscreen, M = motion on/off.
+- The student copy has no presenter notes and leaves out the teacher answer-review slides.
