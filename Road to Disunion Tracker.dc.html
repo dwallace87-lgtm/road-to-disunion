@@ -21,7 +21,6 @@
     @keyframes rtdFade { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: scale(1); } }
     @keyframes rtdSpark { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
     @keyframes rtdYou { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,-6px); } }
-    @keyframes rtdSmoke { 0% { opacity: 0; transform: translate(0,0) scale(.55); } 12% { opacity: .9; } 70% { opacity: .55; } 100% { opacity: 0; transform: translate(-16px,-78px) scale(1.5); } }
     @keyframes rtdGlint { 0%,72% { opacity: 0; transform: scale(.5); } 78% { opacity: 1; transform: scale(1); } 84% { opacity: .8; transform: scale(.7); } 90%,100% { opacity: 0; transform: scale(.4); } }
     @keyframes rtdRing { 0% { opacity: .85; transform: scale(.45); } 100% { opacity: 0; transform: scale(1.25); } }
     @keyframes rtdWave { 0%,100% { opacity: .15; transform: translateX(-12px); } 50% { opacity: .75; transform: translateX(12px); } }
@@ -29,7 +28,7 @@
     @keyframes rtdFall { 0% { opacity: 0; transform: translate(0,0) rotate(0deg); } 10% { opacity: 1; } 25% { transform: translate(22px,32px) rotate(45deg); } 50% { transform: translate(-10px,72px) rotate(-20deg); } 75% { transform: translate(26px,112px) rotate(55deg); } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(6px,150px) rotate(10deg); } }
     @keyframes rtdTwinkle { 0%,100% { opacity: 0; transform: scale(.4) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(0deg); } 60% { opacity: .9; transform: scale(.85) rotate(45deg); } 80% { opacity: 0; transform: scale(.4) rotate(45deg); } }
     @keyframes rtdBreath { 0%,100% { opacity: .35; transform: scale(.94); } 50% { opacity: .75; transform: scale(1.04); } }
-    @media (prefers-reduced-motion: reduce) { .rtd *, .rtd *::before, .rtd *::after { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .rtd *, .rtd *::before, .rtd *::after { animation: none !important; transition: none !important; } .rtd-palette-smoke { display: none !important; } }
   </style>
 </helmet>
 <div class="rtd" style="position: fixed; inset: 0; background: var(--color-text); overflow: hidden; font-family: var(--font-body); color: var(--color-text);">
@@ -42,6 +41,9 @@
     <sc-if value="{{ isWorld }}" hint-placeholder-val="{{ true }}">
       <div style="position: absolute; inset: 0; transform: scale({{ worldScale }}); transform-origin: {{ worldOrigin }}; opacity: {{ worldOpacity }}; transition: {{ worldTransition }};">
         <img src="assets/bg_world.png" alt="Overworld map: two islands joined by a wooden bridge" style="position: absolute; inset: 0; width: 1600px; height: 900px; display: block;">
+        <sc-if value="{{ smokeMotion }}" hint-placeholder-val="{{ false }}">
+          <canvas class="rtd-palette-smoke" data-smoke-map="assets/bg_world.png" aria-hidden="true" style="position: absolute; inset: 0; width: 1600px; height: 900px; display: block; pointer-events: none;"></canvas>
+        </sc-if>
         <img src="assets/fx_12.png" alt="" aria-hidden="true" style="position: absolute; left: 700px; top: 420px; width: 110px; pointer-events: none; animation: {{ animSpark }};">
         <sc-for list="{{ glows }}" as="g" hint-placeholder-count="0">
           <div aria-hidden="true" style="position: absolute; left: {{ g.left }}px; top: {{ g.top }}px; width: {{ g.size }}px; height: {{ g.size }}px; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,120,.85) 0%, rgba(255,186,80,.35) 45%, rgba(255,186,80,0) 70%); mix-blend-mode: screen; pointer-events: none; opacity: .6; animation: {{ g.anim }};"></div>
@@ -78,6 +80,9 @@
     <sc-if value="{{ isRegion }}" hint-placeholder-val="{{ false }}">
       <div style="position: absolute; inset: 0; animation: {{ animFade }};">
         <img src="{{ region.bg }}" alt="{{ region.alt }}" style="position: absolute; inset: 0; width: 1600px; height: 900px; display: block;">
+        <sc-if value="{{ smokeMotion }}" hint-placeholder-val="{{ false }}">
+          <canvas class="rtd-palette-smoke" data-smoke-map="{{ region.bg }}" aria-hidden="true" style="position: absolute; inset: 0; width: 1600px; height: 900px; display: block; pointer-events: none;"></canvas>
+        </sc-if>
         <sc-for list="{{ glows }}" as="g" hint-placeholder-count="0">
           <div aria-hidden="true" style="position: absolute; left: {{ g.left }}px; top: {{ g.top }}px; width: {{ g.size }}px; height: {{ g.size }}px; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,120,.85) 0%, rgba(255,186,80,.35) 45%, rgba(255,186,80,0) 70%); mix-blend-mode: screen; pointer-events: none; opacity: .6; animation: {{ g.anim }};"></div>
         </sc-for>
@@ -590,7 +595,6 @@ class Component extends DCLogic {
   buildAmbient(amb) {
     if (!amb || !this.state.motion) return { ambient: [], glows: [] };
     const out = [], P = 3;
-    (amb.smoke || []).forEach(([x, y], c) => { for (let i = 0; i < 3; i++) out.push({ src: 'assets/mo_smoke.png', left: x - 18, top: y - 27, w: 12 * P, anim: `rtdSmoke 7s linear ${(i * 2.33 + c * 0.9).toFixed(2)}s infinite` }); });
     (amb.glint || []).forEach(([x, y], i) => out.push({ src: 'assets/mo_glint.png', left: x - 10, top: y - 10, w: 7 * P, anim: `rtdGlint ${4 + (i % 4) * 1.3}s linear ${((i * 1.7) % 5).toFixed(2)}s infinite` }));
     (amb.ripple || []).forEach(([x, y], i) => out.push({ src: 'assets/mo_ripple.png', left: x - 32, top: y - 10, w: 16 * 4, anim: `rtdRing 4.2s ease-out ${(i * 1.1).toFixed(2)}s infinite` }));
     (amb.wave || []).forEach(([x, y], i) => out.push({ src: 'assets/mo_wave.png', left: x - 44, top: y - 4, w: 22 * 4, anim: `rtdWave ${5 + (i % 2)}s ease-in-out ${(i * 0.8).toFixed(2)}s infinite` }));
@@ -765,7 +769,7 @@ class Component extends DCLogic {
     const realInPeriod = S.students.filter(s => s.period === S.period);
     const isStaff = S.auth.status === 'staff';
     return {
-      ...base, isWorld, isRegion,
+      ...base, isWorld, isRegion, smokeMotion: S.motion,
       worldScale: zr ? 2.1 : 1, worldOrigin: zr ? `${zr.x}px ${zr.y}px` : 'center', worldOpacity: zr ? 0.2 : 1, worldTransition: S.motion ? 'transform 450ms ease-in, opacity 450ms ease-in' : 'none',
       animSpark: anim('rtdSpark 3s ease-in-out infinite'), animHalo: anim('rtdHalo 2.2s steps(4) infinite'), animBob: anim('rtdBob 2.4s steps(2) infinite'), animYou: anim('rtdYou 1.6s ease-in-out infinite'),
       animFade: anim('rtdFade 380ms ease-out'), animRipple: anim('rtdRipple 5s ease-in-out infinite'),
@@ -793,6 +797,169 @@ class Component extends DCLogic {
     };
   }
 }
+</script>
+<script>
+
+(() => {
+  'use strict';
+  // Palette cycling: fixed source pixels, no moving sprites, no new smoke.
+  // Bounds and seeds are in the original 1600 x 900 design coordinates.
+  // Flood-fill only existing cool, light smoke colors; chimney and dark ink
+  // outlines form the boundaries. Native PNG resolution is retained.
+  const maps = {
+    'assets/bg_world.png': [
+      { bounds: [478, 65, 805, 197], seeds: [[493,190],[506,174],[518,166],[539,157],[530,188],[545,174],[564,157],[575,143],[593,135],[614,145]], origin:[493,198] }
+    ],
+    'assets/bg_week1.png': [
+      { bounds: [263, 0, 660, 92], seeds: [[287,71],[301,60],[318,42],[337,28],[352,24],[370,35]], origin:[287,92] }
+    ],
+    'assets/bg_week2.png': [
+      { bounds: [126, 157, 320, 272], seeds: [[142,258],[153,243],[167,232],[183,225],[204,211],[219,211]], origin:[142,272] },
+      { bounds: [1270, 195, 1390, 287], seeds: [[1287,272],[1301,260],[1317,246],[1326,241]], origin:[1287,287] }
+    ]
+  };
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cache = new Map();
+  const active = new WeakMap();
+  const PALETTE = [-28,-28,-19,-10,0,13,24,24,13,0,-10,-19];
+  const STEP_MS = 155;
+  const clamp = n => Math.max(0, Math.min(255, n));
+  const selector = 'canvas.rtd-palette-smoke';
+  let timer = 0, observer = null;
+
+  function buildMask(img, specs) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const source = document.createElement('canvas');
+    source.width = w; source.height = h;
+    const ctx = source.getContext('2d', {willReadFrequently: true});
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0);
+    const original = ctx.getImageData(0, 0, w, h);
+    const pixels = original.data;
+    const assigned = new Uint8Array(w*h);
+    const cells = [];
+    let minX=w, minY=h, maxX=-1, maxY=-1;
+    const sx=w/1600, sy=h/900;
+    function isSmoke(p) {
+      const i=p*4, r=pixels[i], g=pixels[i+1], b=pixels[i+2];
+      return pixels[i+3]===255 && r>=112 && g>=132 && b>=148 &&
+        r>=g-58 && g>=b-70 && r>=b-100 &&
+        r<=b+22 && g<=b+24;
+    }
+    for (const spec of specs) {
+      const [l,t,r,b]=spec.bounds;
+      const x0=Math.max(0,Math.floor(l*sx)), y0=Math.max(0,Math.floor(t*sy));
+      const x1=Math.min(w-1,Math.ceil(r*sx)), y1=Math.min(h-1,Math.ceil(b*sy));
+      const queue=[];
+      function add(x,y) {
+        if(x<x0||x>x1||y<y0||y>y1)return;
+        const p=y*w+x;
+        if(assigned[p]||!isSmoke(p))return;
+        assigned[p]=1;
+        queue.push(p);
+      }
+      // Pick the nearest qualifying interior pixel, not every surrounding
+      // pixel, so a seed near a dark outline cannot light up the background.
+      for (const [dx,dy] of spec.seeds) {
+        const x=Math.round(dx*sx),y=Math.round(dy*sy);
+        let best=null,dist=Infinity;
+        for(let yy=y-5;yy<=y+5;yy++)for(let xx=x-5;xx<=x+5;xx++){
+          if(xx<x0||xx>x1||yy<y0||yy>y1||!isSmoke(yy*w+xx))continue;
+          const d=(xx-x)**2+(yy-y)**2;
+          if(d<dist){dist=d;best=[xx,yy];}
+        }
+        if(best)add(best[0],best[1]);
+      }
+      for(let i=0;i<queue.length;i++){
+        const p=queue[i],x=p%w,y=Math.floor(p/w);
+        // Phase travels from stack to the upper right, in native-pixel
+        // bands. Neighboring colors shift together rather than sparkling.
+        const travel=(x/sx-spec.origin[0])*.73+(spec.origin[1]-y/sy)*.93;
+        const phase=((Math.floor(travel/8)%PALETTE.length)+PALETTE.length)%PALETTE.length;
+        cells.push({x,y,phase});
+        minX=Math.min(minX,x);minY=Math.min(minY,y);
+        maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+        add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);
+      }
+    }
+    if(!cells.length)return null;
+    const pw=maxX-minX+1,ph=maxY-minY+1;
+    const base=ctx.getImageData(minX,minY,pw,ph);
+    const indexed=cells.map(({x,y,phase})=>({i:((y-minY)*pw+x-minX)*4,phase}));
+    return {w,h,source,base,indexed,minX,minY};
+  }
+
+  function getMap(key) {
+    if(!cache.has(key)){
+      cache.set(key,new Promise(resolve=>{
+        const img=new Image();
+        img.onload=()=>{try{resolve(buildMask(img,maps[key]));}catch(err){console.warn('Smoke palette unavailable; using static art.',err);resolve(null);}};
+        img.onerror=()=>resolve(null);
+        img.src=key;
+      }));
+    }
+    return cache.get(key);
+  }
+
+  function attach(canvas,key) {
+    const token={key,ready:false,last:-1};
+    active.set(canvas,token);
+    // If React reuses a region canvas, clear the previous map immediately.
+    canvas.width=1;canvas.height=1;
+    getMap(key).then(model=>{
+      if(!model||!canvas.isConnected||active.get(canvas)!==token||canvas.dataset.smokeMap!==key)return;
+      canvas.width=model.w;canvas.height=model.h;
+      const ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      ctx.drawImage(model.source,0,0);
+      const frame=ctx.createImageData(model.base.width,model.base.height);
+      frame.data.set(model.base.data);
+      Object.assign(token,{model,ctx,frame,ready:true});
+      sync();
+    });
+    return token;
+  }
+
+  function draw(token,step) {
+    if(!token.ready||token.last===step)return;
+    token.last=step;
+    const {model,ctx,frame}=token, dst=frame.data, src=model.base.data;
+    for(const {i,phase} of model.indexed){
+      const d=PALETTE[(phase-step+PALETTE.length)%PALETTE.length];
+      // Rotate through a subdued, smoke-colored ramp. Preserve the
+      // original pixel's local shading and blue-gray color character.
+      dst[i]=clamp(src[i]+d);
+      dst[i+1]=clamp(src[i+1]+Math.round(d*.92));
+      dst[i+2]=clamp(src[i+2]+Math.round(d*.65));
+    }
+    ctx.putImageData(frame,model.minX,model.minY);
+  }
+
+  function sync() {
+    if(timer){clearTimeout(timer);timer=0;}
+    if(document.hidden||reduced.matches)return;
+    const canvases=[...document.querySelectorAll(selector)].filter(c=>maps[c.dataset.smokeMap]);
+    if(!canvases.length)return;
+    const now=performance.now(),step=Math.floor(now/STEP_MS)%PALETTE.length;
+    for(const c of canvases){
+      let token=active.get(c);
+      if(!token||token.key!==c.dataset.smokeMap)token=attach(c,c.dataset.smokeMap);
+      draw(token,step);
+    }
+    timer=setTimeout(sync,STEP_MS-(now%STEP_MS)+2);
+  }
+  function start(){
+    observer=new MutationObserver(records=>{
+      if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))sync();
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-smoke-map']});
+    document.addEventListener('visibilitychange',sync);
+    if(reduced.addEventListener)reduced.addEventListener('change',sync);
+    else if(reduced.addListener)reduced.addListener(sync);
+    sync();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
 </script>
 </body>
 </html>
